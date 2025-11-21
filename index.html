@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabla de Sorteo Interactiva (00 al 99)</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f0f4f7;
+        }
+        h1 {
+            color: #333;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 10%;
+            height: 45px; /* Altura fija para uniformidad */
+            text-align: center;
+            background-color: #ffffff;
+            transition: background-color 0.3s, color 0.3s;
+            cursor: pointer; /* Indica que la celda es clickable */
+        }
+        td:hover {
+            background-color: #e0f7fa; 
+        }
+        
+        /* ESTILO CLAVE: Clase para los números marcados */
+        .marcado {
+            background-color: #ff6347; /* Rojo/Naranja llamativo */
+            color: white; /* Texto blanco para contraste */
+            border: 1px solid #c0392b;
+            transform: scale(1.05); /* Ligeramente más grande */
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Gráfico de Números para Sorteo a Benéfico  (00 a 99)</h1>
+    <p>Haz clic en cualquier número para marcarlo </p>
+
+    <table id="tabla-sorteo">
+        </table>
+    
+    <p>Números marcados: <span id="numeros-seleccionados">Ninguno</span></p>
+
+    <script>
+        // ------------------------------------------------------------------
+        // PASO 1: GENERACIÓN DE LA TABLA (Mismo código de antes)
+        // ------------------------------------------------------------------
+        const tabla = document.getElementById('tabla-sorteo');
+        const displayNumeros = document.getElementById('numeros-seleccionados');
+        
+        // Almacena los números seleccionados para mostrarlos fuera de la tabla
+        let seleccionados = [];
+
+        // Doble bucle para generar la tabla 10x10
+        for (let i = 0; i < 10; i++) {
+            const fila = tabla.insertRow();
+            
+            for (let j = 0; j < 10; j++) {
+                const celda = fila.insertCell();
+                let numero = (i * 10) + j;
+                let textoNumero = String(numero).padStart(2, '0');
+                
+                celda.textContent = textoNumero;
+                
+                // ASIGNAR EL VALOR DEL NÚMERO COMO ATRIBUTO PARA REFERENCIA FÁCIL
+                celda.dataset.numero = textoNumero;
+            }
+        }
+        
+        // ------------------------------------------------------------------
+        // PASO 2: NUEVO CÓDIGO JS PARA MARCAR AL HACER CLIC
+        // ------------------------------------------------------------------
+
+        // Función para actualizar el texto de la lista de seleccionados
+        function actualizarDisplay() {
+            // Ordena la lista y la une con comas, o muestra 'Ninguno'
+            seleccionados.sort();
+            displayNumeros.textContent = seleccionados.length > 0 ? seleccionados.join(', ') : 'Ninguno';
+        }
+
+        // 1. Obtener todas las celdas de la tabla
+        const celdas = document.querySelectorAll('#tabla-sorteo td');
+
+        // 2. Iterar sobre cada celda y añadir un "event listener" (escuchador de clics)
+        celdas.forEach(celda => {
+            celda.addEventListener('click', function() {
+                // Alternar la clase 'marcado' al hacer clic
+                this.classList.toggle('marcado');
+
+                // Obtener el número de la celda usando el atributo data-numero
+                const numeroClickeado = this.dataset.numero;
+                
+                // Verificar si la celda ahora TIENE la clase 'marcado'
+                if (this.classList.contains('marcado')) {
+                    // Si está marcada, añadir el número a la lista 'seleccionados'
+                    if (!seleccionados.includes(numeroClickeado)) {
+                        seleccionados.push(numeroClickeado);
+                    }
+                } else {
+                    // Si NO está marcada, quitar el número de la lista 'seleccionados'
+                    seleccionados = seleccionados.filter(n => n !== numeroClickeado);
+                }
+                
+                // Actualizar la lista visible de números marcados
+                actualizarDisplay();
+            });
+        });
+        
+        // Llamar para asegurar que el display inicial esté correcto
+        actualizarDisplay();
+
+        // ------------------------------------------------------------------
+    </script>
+
+</body>
+</html>
